@@ -2,7 +2,7 @@
 
 #include <cmath>
 #include <cstddef>
-#include <vector>
+#include <cstdint>
 
 struct Vec2 {
     float x;
@@ -34,15 +34,21 @@ struct Parameters {
     float dt;
     float capture_radius_sq;
     float capture_speed_sq;
-    int max_steps;
+    std::size_t max_steps;
 };
 
 inline float dot(const Vec2& a, const Vec2& b) { return a.x * b.x + a.y * b.y; }
 
+struct Color {
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
+};
+
 struct Attractor {
     Vec2 position;
     float mass;
-    std::vector<int> color;
+    Color color;
 };
 
 struct Vec4 {
@@ -95,6 +101,15 @@ struct Scene {
     Parameters params;
 };
 
+struct Viewport {
+    std::size_t width;
+    std::size_t height;
+    float x_min;
+    float x_max;
+    float y_min;
+    float y_max;
+};
+
 float distance_reciprocal_cubed(const Vec2& position, const Attractor& body,
                                 float epsilon);
 
@@ -109,17 +124,10 @@ Vec4 derivative(const Vec4& state, const Scene& scene);
 
 Vec4 rk4_update(const Vec4& state, const Scene& scene);
 
-bool is_captured(const Vec4& state, const Scene& scene);
-
 const Attractor* captured_by(const Vec4& state, const Scene& scene);
 
 const Attractor* integrate(const Vec4& state, const Scene& scene);
 
-std::vector<int> pixel_color(const Vec4& state, const Scene& scene) {
-    const Attractor* attractor = integrate(state, scene);
-    if (attractor == nullptr) {
-        return {30,30,35};
-    } else {
-        return attractor->color;
-    }
-}
+Color pixel_color(const Vec4& state, const Scene& scene);
+
+void render_image(uint8_t* image, const Viewport& view, const Scene& scene);
